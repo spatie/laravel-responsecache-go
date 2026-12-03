@@ -1,6 +1,6 @@
 ---
 title: v1
-slogan: {{description_quoted}}
-githubUrl: https://github.com/{{owner}}/{{repository}}
+slogan: "Speed up Laravel Go by caching responses"
+githubUrl: https://github.com/spatie/laravel-responsecache-go
 branch: main
 ---

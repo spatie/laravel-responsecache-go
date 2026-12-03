@@ -1,14 +1,14 @@
-# {{description}}
+# Speed up Laravel Go by caching responses
 
-[![Latest version](https://img.shields.io/github/v/release/{{owner}}/{{repository}}?style=flat-square)](https://github.com/{{owner}}/{{repository}}/releases)
-[![Tests](https://img.shields.io/github/actions/workflow/status/{{owner}}/{{repository}}/ci.yml?branch=main&style=flat-square)](https://github.com/{{owner}}/{{repository}}/actions/workflows/ci.yml)
-[![Go Reference](https://pkg.go.dev/badge/github.com/{{owner}}/{{repository}}.svg)](https://pkg.go.dev/github.com/{{owner}}/{{repository}})
+[![Latest version](https://img.shields.io/github/v/release/spatie/laravel-responsecache-go?style=flat-square)](https://github.com/spatie/laravel-responsecache-go/releases)
+[![Tests](https://img.shields.io/github/actions/workflow/status/spatie/laravel-responsecache-go/ci.yml?branch=main&style=flat-square)](https://github.com/spatie/laravel-responsecache-go/actions/workflows/ci.yml)
+[![Go Reference](https://pkg.go.dev/badge/github.com/spatie/laravel-responsecache-go.svg)](https://pkg.go.dev/github.com/spatie/laravel-responsecache-go)
 
-{{description}}
+Cache an entire HTTP response in Laravel Go. By default, successful non-AJAX GET requests returning text or JSON are cached for a week. Logged in users each have their own cache. Profiles, hashers, serializers, cache stores and dynamic content replacers are customizable.
 
 ## Support us
 
-[<img src="https://spatie.be/github-ad-image/{{repository}}.jpg" alt="Support Spatie's open source work" width="419px" />](https://spatie.be/github-ad-click/{{repository}})
+[<img src="https://spatie.be/github-ad-image/laravel-responsecache-go.jpg" alt="Support Spatie's open source work" width="419px" />](https://spatie.be/github-ad-click/laravel-responsecache-go)
 
 We invest a lot of resources into creating [best in class open source packages](https://spatie.be/open-source). You can support us by [buying one of our paid products](https://spatie.be/open-source/support-us).
 
@@ -16,40 +16,47 @@ We highly appreciate you sending us a postcard from your hometown, mentioning wh
 
 ## Installation
 
-Requires Go 1.27 or newer. After the first release:
+Requires Go 1.27 or newer and Laravel Go `go.laravel.com v0.1.0`.
 
 ```sh
-go get github.com/{{owner}}/{{repository}}@v0.1.0
+go get github.com/spatie/laravel-responsecache-go@v0.1.0
 ```
-
-During development, use `go work init . ../{{repository}}` from a neighboring application instead of committing a local `replace` directive.
 
 Install the package explicitly in `bootstrap/app.go`:
 
 ```go
 import (
-    "github.com/{{owner}}/{{repository}}"
+    "github.com/spatie/laravel-responsecache-go"
     laravel "go.laravel.com"
 )
 
 func Options() laravel.Options {
     return laravel.Options{
-        Packages: []laravel.Package{ {{package_name}}.New() },
+        Packages: []laravel.Package{ responsecache.New() },
     }
 }
 ```
 
-This package requires Laravel Go `go.laravel.com v0.1.0`.
-
 ## Usage
 
 ```go
-message := {{package_name}}.From(r).Message
+route.Get("/posts", posts.Index).
+    Middleware(responsecache.For(10 * time.Minute, "posts"))
+
+route.Get("/dashboard", dashboard.Show).
+    Middleware(responsecache.FlexibleCacheResponse{
+        Lifetime: time.Hour,
+        Grace:    5 * time.Minute,
+    })
 ```
 
-`r` is the handler's `*web.Request`. From a job or listener, pass its `context.Context` instead. The service defaults to `Hello from Spatie!`. Set `{{env_prefix}}_MESSAGE` or pass a callback to `New(func(cfg *{{package_name}}.Config) { cfg.Message = "Custom message" })`. Explicit callbacks run after environment defaults. Set `cfg.Service` to supply a service instance instead of creating one from `cfg.Message`.
+Clear all responses with `responsecache.From(ctx).Clear(ctx)`, or clear a tag with `Clear(ctx, "posts")`. The `responsecache:clear` command also supports `--url=/posts` for untagged guest GETs.
 
-See the [documentation](https://spatie.be/docs/{{repository}}/v1/introduction).
+Route middleware runs after the session and authentication middleware. Keep authentication and authorization outside the cache so hits cannot skip them. Cookies are never stored. The built-in CSRF replacer restores the current session's token. Streamed and file responses are not cached.
+
+Configuration callbacks passed to `New` override environment defaults. Use `Config.Profile`, `Hasher`, `Serializer` and `Replacers` for application implementations, rather than registering duplicate services.
+
+See the [documentation](https://spatie.be/docs/laravel-responsecache-go/v1/introduction) or read it [in this repository](docs/introduction.md). The docs follow the PHP package's page structure and describe the Go-specific differences.
 
 ## Testing
 
@@ -72,7 +79,7 @@ Please review [our security policy](SECURITY.md) on how to report security vulne
 ## Credits
 
 - [Freek Van der Herten](https://github.com/freekmurze)
-- [All Contributors](https://github.com/{{owner}}/{{repository}}/graphs/contributors)
+- [All Contributors](https://github.com/spatie/laravel-responsecache-go/graphs/contributors)
 
 ## License
 
