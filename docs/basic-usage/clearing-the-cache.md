@@ -8,8 +8,12 @@ weight: 4
 You can clear the entire response cache programmatically.
 
 ```go
-err := responsecache.From(ctx).Clear(ctx)
+func clearResponses(ctx context.Context) error {
+    return responsecache.From(ctx).Clear(ctx)
+}
 ```
+
+Import `context` and `github.com/spatie/laravel-responsecache-go`. The following snippets belong in functions returning an error.
 
 You can also clear it using the console command.
 
@@ -24,7 +28,7 @@ Only response entries are invalidated. Unlike PHP's untagged whole-store flush, 
 You can forget guest GET URLs, relative to `APP_URL` or absolute.
 
 ```go
-err := responsecache.From(ctx).ForgetURLs(ctx, "/posts", "/about")
+return responsecache.From(ctx).ForgetURLs(ctx, "/posts", "/about")
 ```
 
 ```sh
@@ -48,7 +52,7 @@ req.AddCookie(&http.Cookie{Name: "theme", Value: "dark"})
 req.RemoteAddr = "192.0.2.1:1234"
 
 request := responsecache.WithSuffix(web.NewRequest(req).WithContext(ctx), "100")
-err = responsecache.From(ctx).Forget(request, "posts")
+return responsecache.From(ctx).Forget(request, "posts")
 ```
 
 `WithContext(ctx)` preserves the application's service scope after constructing the standalone request. The default hasher uses the host, path, normalized query, method and user suffix. A custom hasher may use the remaining request inputs. Tags must match the route's tag set, independent of order. Global tags are included automatically.
@@ -60,7 +64,7 @@ Register a native Laravel listener for the model events that should clear the re
 ## Clearing tagged content
 
 ```go
-err := responsecache.From(ctx).Clear(ctx, "posts")
+return responsecache.From(ctx).Clear(ctx, "posts")
 ```
 
 Passing several tags invalidates entries bearing any of them, matching Laravel's tag invalidation behavior. In-flight writes retain old generation keys and cannot bring invalidated responses back.
