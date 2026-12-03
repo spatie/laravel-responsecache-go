@@ -4,7 +4,9 @@
 [![Tests](https://img.shields.io/github/actions/workflow/status/spatie/laravel-responsecache-go/ci.yml?branch=main&style=flat-square)](https://github.com/spatie/laravel-responsecache-go/actions/workflows/ci.yml)
 [![Go Reference](https://pkg.go.dev/badge/github.com/spatie/laravel-responsecache-go.svg)](https://pkg.go.dev/github.com/spatie/laravel-responsecache-go)
 
-Cache an entire HTTP response in Laravel Go. By default, successful non-AJAX GET requests returning text or JSON are cached for a week. Logged in users each have their own cache. Profiles, hashers, serializers, cache stores and dynamic content replacers are customizable.
+This Laravel Go package can cache an entire response. By default it caches successful non-AJAX GET requests that return text based content, such as HTML and JSON, for a week. Logged in users each have their own separate cache.
+
+The first time a request comes in, the package saves the response after sending it to the user. When the same request comes in again, the cached response is returned without running the handler.
 
 ## Support us
 
@@ -56,7 +58,7 @@ Route middleware runs after the session and authentication middleware. Keep auth
 
 Configuration callbacks passed to `New` override environment defaults. Use `Config.Profile`, `Hasher`, `Serializer` and `Replacers` for application implementations, rather than registering duplicate services.
 
-See the [documentation](https://spatie.be/docs/laravel-responsecache-go/v1/introduction) or read it [in this repository](docs/introduction.md). The docs follow the PHP package's page structure and describe the Go-specific differences.
+See the [documentation](https://spatie.be/docs/laravel-responsecache-go/v1/introduction) or read it [in this repository](docs/introduction.md).
 
 ## Testing
 

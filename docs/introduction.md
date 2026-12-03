@@ -25,4 +25,4 @@ route.Get("/dashboard", dashboard.Show).
 
 Clear the cache programmatically with `responsecache.From(ctx).Clear(ctx)` or run `laravel responsecache:clear`.
 
-Start with [installation and setup](/docs/laravel-responsecache-go/v1/installation-setup), then read [caching responses](/docs/laravel-responsecache-go/v1/basic-usage/caching-responses). See [configuration](/docs/laravel-responsecache-go/v1/advanced-usage/configuration) for differences from PHP.
+Start with [installation and setup](/docs/laravel-responsecache-go/v1/installation-setup), then read [caching responses](/docs/laravel-responsecache-go/v1/basic-usage/caching-responses).

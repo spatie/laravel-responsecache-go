@@ -20,7 +20,9 @@ This is what happens with the configuration above.
 - Between 60 and 65 minutes, the stale response is served and a refresh is scheduled after sending it.
 - After 65 minutes, the cache has expired. The next request waits for a fresh response.
 
-`Lifetime` is the fresh duration. `Grace` is additional time, not the total lifetime. Both are Go `time.Duration` values. The fresh and total-expiry boundaries are exact. Failed or ineligible refresh responses leave the stale entry intact until its original expiry. Bypass, excluded headers, custom profiles, tags, minimum requests and replacers apply to flexible caching too.
+The `Lifetime` field defines how long a cached response is considered up-to-date. `Grace` defines how much additional time the old response can still be served while a new one is generated. Both use `time.Duration` values.
+
+During the grace period, the stale response is sent first. Laravel's post-response callback then regenerates it. Use read-only handlers and a shared cache store so the refresh lock can coordinate multiple server processes.
 
 ## Using middleware
 
@@ -39,11 +41,3 @@ stats.Get("/stats", dashboard.Stats)
 ## Using attributes
 
 Go has no attributes. A group applies the same middleware to multiple handlers.
-
-## Refresh lifecycle
-
-The Go port uses `Request.OnFinish`, not a raw goroutine or a serialized queue job. The stale bytes are flushed first. Refresh invokes only the downstream handler and middleware with an uncanceled, one-minute context. A one-minute Laravel cache lock prevents simultaneous refreshes. The lock and entries must use a shared store to coordinate multiple processes.
-
-Use read-only handlers. The original response is already sent and outer middleware is not rerun. Refresh must not depend on consuming request bodies, temporary uploads or changing session cookies. A process crash can lose a scheduled refresh. In that case a later stale request retries, or the next expired request regenerates synchronously.
-
-Clearing while a refresh runs cannot resurrect the old entry. A refresh keeps the invalidation versions read by its request and writes only into that old namespace.

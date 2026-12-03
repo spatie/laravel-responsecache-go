@@ -53,12 +53,4 @@ An ETag identifies a version of a page. Replacers may change the cached body bef
 
 Put middleware that computes final ETags outside response caching. Do not mark pages containing CSRF tokens or other visitor-specific content as public browser or proxy cache entries.
 
-## Minimum requests
-
-Set `Config.MinimumRequests` to avoid storing pages requested only once. Only eligible responses count. Counts expire after `MinimumRequestsLifetime`, defaulting to one day. A count of three stores the third eligible response. Overlapping cache middleware do not count a single request twice.
-
-## Response lifecycle
-
-Storage happens after the response is sent, using the final buffered response. Body changes and same-media-type replacements from outer middleware are included. If outer middleware changes the approved status or media type, that response is not cached. The request key is captured before rendering.
-
-Files, downloads, streams and other responses whose body is not buffered are not cached. An empty buffered body is supported. Native redirects with a Location header are supported even though Laravel Go does not give them a text content type.
+Only buffered responses can be cached. Files, downloads and streams are not cached. Use route middleware for response reads and writes, as there is no direct response-storage API.

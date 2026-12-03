@@ -21,7 +21,7 @@ You can also clear it using the console command.
 laravel responsecache:clear
 ```
 
-Only response entries are invalidated. Unlike PHP's untagged whole-store flush, unrelated application cache values remain untouched. Old response bytes expire naturally.
+Only response entries are cleared. Unrelated application cache values remain untouched.
 
 ## Forgetting specific URIs
 
@@ -59,7 +59,7 @@ return responsecache.From(ctx).Forget(request, "posts")
 
 ## Using model events
 
-Register a native Laravel listener for the model events that should clear the response cache. Pass the listener's context to `responsecache.From(ctx).Clear(ctx)`. The package has no models, migrations or jobs of its own to replace.
+You can clear the cache whenever a model changes by listening to its model events. Pass the listener's context to `responsecache.From(ctx).Clear(ctx)`.
 
 ## Clearing tagged content
 
@@ -67,6 +67,6 @@ Register a native Laravel listener for the model events that should clear the re
 return responsecache.From(ctx).Clear(ctx, "posts")
 ```
 
-Passing several tags invalidates entries bearing any of them, matching Laravel's tag invalidation behavior. In-flight writes retain old generation keys and cannot bring invalidated responses back.
+Passing several tags clears responses bearing any of them.
 
 For a memory store, the command clears only its own process. Use a shared store in production, or restart a memory-cached server.

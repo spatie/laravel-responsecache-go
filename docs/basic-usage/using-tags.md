@@ -40,4 +40,4 @@ func clearPosts(ctx context.Context) error {
 
 Import `context` alongside the package.
 
-The Go port implements tags with random invalidation generations in Laravel's cache store. It does not require native driver tag support. Tags are deduplicated and sorted, so their order does not change an entry's identity. Clearing one tag invalidates all entries containing it, even when those entries also have other tags.
+Tags work with every configured cache store. Clearing a tag invalidates every response bearing that tag, including responses that have other tags too.
