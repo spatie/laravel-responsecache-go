@@ -140,7 +140,7 @@ func (s *Service) handle(r *web.Request, next web.Next, lifetime *time.Duration,
 		r.Report(err)
 		return next(r)
 	}
-	store := cache.Named(r, s.config.Store)
+	store := cache.Use(s.config.Store)
 	value, found, err := store.Get[entry](r, key)
 	if err != nil {
 		r.Report(err)
@@ -225,7 +225,7 @@ func (s *Service) store(r *web.Request, res *web.Response, key string, ttl, grac
 		state.mu.Lock()
 		admitted, counted := state.counts[key]
 		if !counted {
-			count, err := cache.Named(r, s.config.MinimumRequestsStore).IncrementOrAdd(r, key+":requests", 1, s.config.MinimumRequestsLifetime)
+			count, err := cache.Use(s.config.MinimumRequestsStore).IncrementOrAdd(r, key+":requests", 1, s.config.MinimumRequestsLifetime)
 			if err != nil {
 				state.mu.Unlock()
 				return err
@@ -254,7 +254,7 @@ func (s *Service) store(r *web.Request, res *web.Response, key string, ttl, grac
 	if err != nil {
 		return err
 	}
-	return cache.Named(r, s.config.Store).Put(r, key, entry{Response: encoded, CreatedAt: date.Now(r), FreshUntil: date.Now(r).Add(ttl)}, ttl+grace)
+	return cache.Use(s.config.Store).Put(r, key, entry{Response: encoded, CreatedAt: date.Now(r), FreshUntil: date.Now(r).Add(ttl)}, ttl+grace)
 }
 
 func (s *Service) replace(r *web.Request, cached *CachedResponse, prepare bool) error {

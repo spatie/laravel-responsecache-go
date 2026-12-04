@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.1
+
+- Require Laravel Go v0.2.0 and use its lazy named-cache selectors for responses, request thresholds and invalidation.
+
 ## v0.1.0
 
 - Initial Laravel Go port of Responsecache.

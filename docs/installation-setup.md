@@ -6,7 +6,7 @@ weight: 4
 You can install the package with Go modules.
 
 ```sh
-go get github.com/spatie/laravel-responsecache-go@v0.1.0
+go get github.com/spatie/laravel-responsecache-go@v0.1.1
 ```
 
 List the package in `bootstrap/app.go`. Installing a Go module does not register it automatically.

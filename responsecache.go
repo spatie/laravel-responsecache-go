@@ -215,7 +215,7 @@ func (s *Service) storageKey(r *web.Request, tags []string) (string, error) {
 // Writers keep the versions they read before rendering, so an overlapping clear
 // also invalidates in-flight writes and stale refreshes.
 func (s *Service) version(ctx context.Context, name string) (string, error) {
-	store := cache.Named(ctx, s.config.Store)
+	store := cache.Use(s.config.Store)
 	key := "responsecache:version:" + digest(name)
 	if value, ok, err := store.Get[string](ctx, key); err != nil || ok {
 		return value, err
@@ -230,7 +230,7 @@ func (s *Service) version(ctx context.Context, name string) (string, error) {
 }
 
 func (s *Service) rotate(ctx context.Context, name string) error {
-	return cache.Named(ctx, s.config.Store).Put(ctx, "responsecache:version:"+digest(name), rand.Text(), 365*24*time.Hour)
+	return cache.Use(s.config.Store).Put(ctx, "responsecache:version:"+digest(name), rand.Text(), 365*24*time.Hour)
 }
 
 func digest(fields ...string) string {
