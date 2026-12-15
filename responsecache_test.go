@@ -171,8 +171,8 @@ type user struct {
 	ID int64 `json:"id"`
 }
 
-func (u user) AuthIdentifier() string { return strconv.FormatInt(u.ID, 10) }
-func (user) AuthPassword() string     { return "" }
+func (u user) AuthIdentifier() string  { return strconv.FormatInt(u.ID, 10) }
+func (user) AuthPassword() string      { return "" }
 func (user) AuthRememberToken() string { return "" }
 
 func TestUsersAndExplicitSuffixesAreIsolated(t *testing.T) {
