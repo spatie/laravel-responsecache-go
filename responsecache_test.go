@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -169,6 +170,10 @@ func TestClearingTagsAndURLsPreservesOtherCacheValues(t *testing.T) {
 type user struct {
 	ID int64 `json:"id"`
 }
+
+func (u user) AuthIdentifier() string { return strconv.FormatInt(u.ID, 10) }
+func (user) AuthPassword() string     { return "" }
+func (user) AuthRememberToken() string { return "" }
 
 func TestUsersAndExplicitSuffixesAreIsolated(t *testing.T) {
 	var count atomic.Int64
