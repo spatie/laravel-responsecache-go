@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.1.2
+
+- Require Laravel Go v0.4.0, which renamed `Request.OnFinish` to `Request.AfterResponse`. Responses are still stored and refreshed after the visitor has the response. Applications on Laravel Go v0.2.0 or v0.3.0 keep using v0.1.1. Thanks to Mohamed Elkmeshi (@MElkmeshi).
+
 ## v0.1.1
 
 - Require Laravel Go v0.2.0 and use its lazy named-cache selectors for responses, request thresholds and invalidation.

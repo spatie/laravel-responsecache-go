@@ -155,7 +155,7 @@ func (s *Service) handle(r *web.Request, next web.Next, lifetime *time.Duration,
 			res := &web.Response{Status: cached.Status, Header: cached.Header, Body: cached.Body}
 			s.debug(r, res, true, key, value.CreatedAt)
 			if grace > 0 && !date.Now(r).Before(value.FreshUntil) {
-				r.OnFinish(func() {
+				r.AfterResponse(func() {
 					ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), time.Minute)
 					defer cancel()
 					_, err := store.Lock(key+":refresh", time.Minute).Run(ctx, func(ctx context.Context) error {
@@ -185,7 +185,7 @@ func (s *Service) handle(r *web.Request, next web.Next, lifetime *time.Duration,
 	if err := event.Dispatch(r, Missed{URL: r.URL.String(), Key: key}); err != nil {
 		return web.Fail(err)
 	}
-	r.OnFinish(func() {
+	r.AfterResponse(func() {
 		state.mu.Lock()
 		final := state.response
 		state.mu.Unlock()
